@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-22.04
+
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v4
+
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y \
+          openjdk-17-jdk \
+          git \
+          zip \
+          unzip
+
+        pip install --upgrade pip
+        pip install buildozer cython
+
+
+    - name: Build APK
+      run: |
+        buildozer android debug
+
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: hynnie-apk
+        path: bin/*.apk
